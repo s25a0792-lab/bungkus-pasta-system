@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8" />
+ <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+ <title>Bungkus Pasta — Kiosk Order, POS & Inventory System</title>
+ <style>
+   :root {
+     --bg: #f8fafc;
+     --surface: #ffffff;
+     --primary: #9a3412;
+     --primary-dark: #7c2d12;
+     --accent: #ea580c;
+     --text: #0f172a;
+     --muted: #64748b;
+     --border: #e2e8f0;
+     --success: #15803d;
+     --success-bg: #dcfce7;
+     --warn: #b45309;
+     --warn-bg: #fef3c7;
+     --danger: #b91c1c;
+     --danger-bg: #fee2e2;
+     --info: #1d4ed8;
+     --info-bg: #dbeafe;
+     --radius: 12px;
+     --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+   }
+   * { box-sizing: border-box; margin: 0; padding: 0; }
+   body {
+     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+     background: var(--bg);
+     color: var(--text);
+     line-height: 1.5;
+     min-height: 100vh;
+   }
+   header {
+     background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+     color: #fff;
+     padding: 14px 20px;
+     display: flex;
+     flex-wrap: wrap;
+     align-items: center;
+     justify-content: space-between;
+     gap: 12px;
+     box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+   }
+   .brand h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: 0.2px; }
+   .brand p { font-size: 0.8rem; opacity: 0.88; }
+   .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+   .role-badge {
+     background: rgba(255,255,255,0.18);
+     padding: 5px 12px;
+     border-radius: 999px;
+     font-size: 0.82rem;
+     font-weight: 600;
+   }
+   .btn {
+     border: none;
+     border-radius: 8px;
+     padding: 9px 14px;
+     font-size: 0.88rem;
+     font-weight: 600;
+     cursor: pointer;
+     transition: transform 0.08s ease, opacity 0.15s ease, background 0.15s ease;
+     display: inline-flex;
+     align-items: center;
+     justify-content: center;
+     gap: 6px;
+   }
+   .btn:active { transform: scale(0.98); }
+   .btn-primary { background: var(--primary); color: #fff; }
+   .btn-primary:hover { background: var(--primary-dark); }
+   .btn-secondary { background: #e2e8f0; color: var(--text); }
+   .btn-secondary:hover { background: #cbd5e1; }
+   .btn-success { background: var(--success); color: #fff; }
+   .btn-success:hover { opacity: 0.92; }
+   .btn-outline-light {
+     background: transparent;
+     color: #fff;
+     border: 1px solid rgba(255,255,255,0.45);
+   }
+   .btn-outline-light:hover { background: rgba(255,255,255,0.14); }
+   .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
+
+   .container { max-width: 1200px; margin: 0 auto; padding: 16px; }
+   .alert-banner {
+     background: var(--danger-bg);
+     border: 1px solid #fecaca;
+     color: var(--danger);
+     padding: 10px 14px;
+     border-radius: var(--radius);
+     margin-bottom: 14px;
+     display: none;
+     align-items: center;
+     justify-content: space-between;
+     gap: 10px;
+     font-size: 0.9rem;
+     font-weight: 600;
+   }
+   .alert-banner.visible { display: flex; }
+
+   .tabs {
+     display: flex;
+     gap: 8px;
+     flex-wrap: wrap;
+     margin-bottom: 16px;
+     border-bottom: 2px solid var(--border);
+     padding-bottom: 10px;
+   }
+   .tab-btn {
+     background: var(--surface);
+     border: 1px solid var(--border);
+     color: var(--muted);
+     padding: 9px 16px;
+     border-radius: 8px;
+     font-size: 0.9rem;
+     font-weight: 600;
+     cursor: pointer;
+   }
+   .tab-btn.active {
+     background: var(--primary);
+     color: #fff;
+     border-color: var(--primary);
+   }
+   .tab-panel { display: none; }
+   .tab-panel.active { display: block; }
+
+   .grid-2 {
+     display: grid;
+     grid-template-columns: 1.35fr 1fr;
+     gap: 16px;
+     align-items: start;
+   }
+   @media (max-width: 860px) {
+     .grid-2 { grid-template-columns: 1fr; }
+   }
+   .card {
+     background: var(--surface);
+     border: 1px solid var(--border);
+     border-radius: var(--radius);
+     padding: 16px;
+     box-shadow: var(--shadow);
+   }
+   .card h2 { font-size: 1.05rem; margin-bottom: 12px; color: var(--primary-dark); }
+
+   .menu-grid {
+     display: grid;
+     grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+     gap: 12px;
+   }
+   .menu-item {
+     border: 1px solid var(--border);
+     border-radius: 10px;
+     padding: 12px;
+     background: #fff;
+     display: flex;
+     flex-direction: column;
+     justify-content: space-between;
+     gap: 8px;
+     transition: border-color 0.15s ease;
+   }
+   .menu-item:hover { border-color: var(--accent); }
+   .menu-item.out { opacity: 0.55; background: #f8fafc; }
+   .menu-title { font-weight: 700; font-size: 0.95rem; }
+   .menu-price { color: var(--primary); font-weight: 700; font-size: 0.95rem; }
+   .stock-pill {
+     display: inline-block;
+     font-size: 0.75rem;
+     font-weight: 600;
+     padding: 2px 8px;
+     border-radius: 999px;
+     background: var(--success-bg);
+     color: var(--success);
+   }
+   .stock-pill.low { background: var(--warn-bg); color: var(--warn); }
+   .stock-pill.empty { background: var(--danger-bg); color: var(--danger); }
+
+   .form-group { margin-bottom: 12px; }
+   .form-group label {
+     display: block;
+     font-size: 0.82rem;
+     font-weight: 600;
+     color: var(--muted);
+     margin-bottom: 4px;
+   }
+   .form-control {
+     width: 100%;
+     padding: 9px 11px;
+     border: 1px solid var(--border);
+     border-radius: 8px;
+     font-size: 0.92rem;
+     font-family: inherit;
+   }
+   .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+   .checkbox-row {
+     display: flex;
+     align-items: center;
+     gap: 8px;
+     padding: 9px 11px;
+     background: #fff7ed;
+     border: 1px solid #fed7aa;
+     border-radius: 8px;
+     font-size: 0.88rem;
+     font-weight: 600;
+     color: var(--primary-dark);
+     margin-bottom: 12px;
+     cursor: pointer;
+   }
+   .cart-list {
+     border-top: 1px solid var(--border);
+     border-bottom: 1px solid var(--border);
+     padding: 8px 0;
+     margin: 10px 0;
+     max-height: 210px;
+     overflow-y: auto;
+   }
+   .cart-row {
+     display: flex;
+     justify-content: space-between;
+     align-items: center;
+     padding: 6px 0;
+     font-size: 0.88rem;
+     gap: 8px;
+   }
+   .qty-controls { display: inline-flex; align-items: center; gap: 6px; }
+   .qty-btn {
+     width: 26px;
+     height: 26px;
+     border-radius: 6px;
+     border: 1px solid var(--border);
+     background: #f1f5f9;
+     font-weight: 700;
+     cursor: pointer;
+   }
+   .totals-box {
+     background: #f8fafc;
+     border-radius: 8px;
+     padding: 10px 12px;
+     margin-bottom: 12px;
+     font-size: 0.9rem;
+   }
+   .totals-line {
+     display: flex;
+     justify-content: space-between;
+     margin-bottom: 4px;
+   }
+   .totals-line.grand {
+     font-size: 1.08rem;
+     font-weight: 700;
+     color: var(--primary-dark);
+     border-top: 1px dashed var(--border);
+     padding-top: 6px;
+     margin-top: 6px;
+   }
+
+   .kpi-grid {
+     display: grid;
+     grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+     gap: 12px;
+     margin-bottom: 16px;
+   }
+   .kpi-card {
+     background: var(--surface);
+     border: 1px solid var(--border);
+     border-radius: var(--radius);
+     padding: 14px;
+     box-shadow: var(--shadow);
+   }
+   .kpi-label { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+   .kpi-val { font-size: 1.45rem; font-weight: 700; color: var(--primary-dark); margin-top: 4px; }
+
+   table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+   th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+   th { background: #f1f5f9; font-weight: 700; color: var(--text); }
+   .table-wrap { overflow-x: auto; }
+
+   .badge {
+     display: inline-block;
+     padding: 3px 8px;
+     border-radius: 6px;
+     font-size: 0.76rem;
+     font-weight: 700;
+   }
+   .badge-walkin { background: #e0e7ff; color: #3730a3; }
+   .badge-whatsapp { background: #dcfce7; color: #166534; }
+   .badge-tiktok { background: #fce7f3; color: #9d174d; }
+   .badge-prep { background: var(--warn-bg); color: var(--warn); }
+   .badge-ready { background: var(--info-bg); color: var(--info); }
+   .badge-done { background: var(--success-bg); color: var(--success); }
+
+   .toast {
+     position: fixed;
+     bottom: 20px;
+     right: 20px;
+     background: #0f172a;
+     color: #fff;
+     padding: 12px 18px;
+     border-radius: 10px;
+     font-size: 0.88rem;
+     font-weight: 600;
+     box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+     z-index: 200;
+     display: none;
+   }
+   .toast.show { display: block; }
+
+   .modal-backdrop {
+     position: fixed;
+     inset: 0;
+     background: rgba(15, 23, 42, 0.55);
+     display: none;
+     align-items: center;
+     justify-content: center;
+     padding: 16px;
+     z-index: 150;
+   }
+   .modal-backdrop.open { display: flex; }
+   .modal-card {
+     background: #fff;
+     border-radius: var(--radius);
+     padding: 20px;
+     width: 100%;
+     max-width: 400px;
+     box-shadow: 0 12px 32px rgba(0,0,0,0.2);
+   }
+   .modal-card h3 { margin-bottom: 10px; color: var(--primary-dark); }
+   .error-msg { color: var(--danger); font-size: 0.82rem; font-weight: 600; margin-bottom: 8px; min-height: 18px; }
+ </style>
+</head>
+<body>
+
+<header>
+ <div class="brand">
+   <h1>Bungkus Pasta — Kiosk Management System</h1>
+   <p>Taman Bendahara, Pengkalan Chepa | Centralized POS, Order Queue &amp; Real-Time Stock</p>
+ </div>
+ <div class="header-actions">
+   <span id="roleBadge" class="role-badge">Logged in: Staff (Counter)</span>
+   <button id="switchUserBtn" class="btn btn-outline-light btn-sm" type="button">Switch User / Login</button>
+   <button id="resetDemoBtn" class="btn btn-outline-light btn-sm" type="button">Reset Demo Data</button>
+ </div>
+</header>
+
+<div class="container">
+ <div id="lowStockBanner" class="alert-banner">
+   <span id="lowStockText">Low stock alert!</span>
+   <button id="goInventoryBtn" class="btn btn-sm btn-primary" type="button">View Inventory</button>
+ </div>
+
+ <div class="tabs" role="tablist">
+   <button class="tab-btn active" data-tab="posTab" type="button">1. POS &amp; New Order</button>
+   <button class="tab-btn" data-tab="queueTab" type="button">2. Order Queue (<span id="activeQueueCount">0</span>)</button>
+   <button class="tab-btn" data-tab="inventoryTab" type="button">3. Real-Time Inventory</button>
+   <button class="tab-btn" data-tab="salesTab" type="button">4. Daily Sales Report</button>
+ </div>
+
+ <!-- TAB 1: POS & NEW ORDER -->
+ <section id="posTab" class="tab-panel active">
+   <div class="grid-2">
+     <div class="card">
+       <h2>Pasta Menu (RM 13 – RM 17)</h2>
+       <div id="menuGrid" class="menu-grid"></div>
+     </div>
+
+     <div class="card">
+       <h2>Current Order &amp; Payment</h2>
+       <div class="form-row">
+         <div class="form-group">
+           <label for="customerName">Customer Name</label>
+           <input id="customerName" class="form-control" type="text" placeholder="e.g., Aiman / Walk-in" />
+         </div>
+         <div class="form-group">
+           <label for="orderChannel">Order Channel</label>
+           <select id="orderChannel" class="form-control">
+             <option value="Walk-in">Walk-in (Kiosk)</option>
+             <option value="WhatsApp">WhatsApp</option>
+             <option value="TikTok">TikTok / TikTok Live</option>
+           </select>
+         </div>
+       </div>
+
+       <label class="checkbox-row">
+         <input id="studentDiscount" type="checkbox" />
+         <span>Apply UMK Student ID Discount (-RM 2.00 per pasta)</span>
+       </label>
+
+       <div id="cartList" class="cart-list">
+         <p style="color: var(--muted); font-size: 0.86rem;">No items selected yet.</p>
+       </div>
+
+       <div class="totals-box">
+         <div class="totals-line"><span>Subtotal:</span><span id="subtotalVal">RM 0.00</span></div>
+         <div class="totals-line"><span>Student Discount:</span><span id="discountVal">-RM 0.00</span></div>
+         <div class="totals-line grand"><span>Total Payable:</span><span id="totalVal">RM 0.00</span></div>
+       </div>
+
+       <div class="form-row">
+         <div class="form-group">
+           <label for="paymentMethod">Payment Method</label>
+           <select id="paymentMethod" class="form-control">
+             <option value="Cash">Cash</option>
+             <option value="QR Pay">QR Pay / Online Transfer</option>
+           </select>
+         </div>
+         <div class="form-group">
+           <label for="amountPaid">Amount Received (RM)</label>
+           <input id="amountPaid" class="form-control" type="number" step="0.50" min="0" placeholder="0.00" />
+         </div>
+       </div>
+
+       <div class="totals-box" style="margin-bottom: 12px;">
+         <div class="totals-line">
+           <strong>Change to Return (Cash):</strong>
+           <strong id="changeVal" style="color: var(--success);">RM 0.00</strong>
+         </div>
+       </div>
+
+       <div id="posError" class="error-msg"></div>
+       <div style="display: flex; gap: 10px;">
+         <button id="clearCartBtn" class="btn btn-secondary" type="button" style="flex: 1;">Clear</button>
+         <button id="submitOrderBtn" class="btn btn-primary" type="button" style="flex: 2;">Confirm &amp; Send to Queue</button>
+       </div>
+     </div>
+   </div>
+ </section>
+
+ <!-- TAB 2: CENTRALIZED ORDER QUEUE -->
+ <section id="queueTab" class="tab-panel">
+   <div class="card">
+     <h2>Centralized Kitchen &amp; Counter Order Queue</h2>
+     <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 12px;">
+       Combines Walk-in, WhatsApp, and TikTok orders with unique digital Order IDs to prevent missed orders and manual labelling errors.
+     </p>
+     <div class="table-wrap">
+       <table>
+         <thead>
+           <tr>
+             <th>Order ID</th>
+             <th>Channel</th>
+             <th>Customer</th>
+             <th>Items</th>
+             <th>Total</th>
+             <th>Status</th>
+             <th>Action</th>
+           </tr>
+         </thead>
+         <tbody id="queueTableBody"></tbody>
+       </table>
+     </div>
+   </div>
+ </section>
+
+ <!-- TAB 3: REAL-TIME INVENTORY -->
+ <section id="inventoryTab" class="tab-panel">
+   <div class="card">
+     <h2>Real-Time Pasta Pack Inventory</h2>
+     <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 12px;">
+       Stock automatically deducts upon order confirmation. Low-stock alerts trigger at 5 packs or below.
+     </p>
+     <div class="table-wrap">
+       <table>
+         <thead>
+           <tr>
+             <th>Pasta Variety</th>
+             <th>Normal Price</th>
+             <th>Student Price</th>
+             <th>Current Stock</th>
+             <th>Status</th>
+             <th>Restock (Owner)</th>
+           </tr>
+         </thead>
+         <tbody id="inventoryTableBody"></tbody>
+       </table>
+     </div>
+   </div>
+ </section>
+
+ <!-- TAB 4: DAILY SALES REPORT -->
+ <section id="salesTab" class="tab-panel">
+   <div class="kpi-grid">
+     <div class="kpi-card">
+       <div class="kpi-label">Total Orders</div>
+       <div id="kpiOrders" class="kpi-val">0</div>
+     </div>
+     <div class="kpi-card">
+       <div class="kpi-label">Total Daily Revenue</div>
+       <div id="kpiRevenue" class="kpi-val">RM 0.00</div>
+     </div>
+     <div class="kpi-card">
+       <div class="kpi-label">Cash Sales</div>
+       <div id="kpiCash" class="kpi-val">RM 0.00</div>
+     </div>
+     <div class="kpi-card">
+       <div class="kpi-label">QR / Online Transfer Sales</div>
+       <div id="kpiQr" class="kpi-val">RM 0.00</div>
+     </div>
+   </div>
+
+   <div class="card">
+     <h2>Transaction &amp; Payment Log</h2>
+     <div class="table-wrap">
+       <table>
+         <thead>
+           <tr>
+             <th>Order ID</th>
+             <th>Time</th>
+             <th>Channel</th>
+             <th>Payment</th>
+             <th>Total</th>
+             <th>Paid</th>
+             <th>Change</th>
+           </tr>
+         </thead>
+         <tbody id="salesTableBody"></tbody>
+       </table>
+     </div>
+   </div>
+ </section>
+</div>
+
+<!-- LOGIN MODAL -->
+<div id="loginModal" class="modal-backdrop">
+ <div class="modal-card">
+   <h3>System Login</h3>
+   <p style="font-size: 0.82rem; color: var(--muted); margin-bottom: 12px;">
+     Demo Accounts — Staff: <strong>staff / 1234</strong> | Owner: <strong>owner / admin123</strong>
+   </p>
+   <div class="form-group">
+     <label for="loginUser">Username</label>
+     <input id="loginUser" class="form-control" type="text" value="owner" />
+   </div>
+   <div class="form-group">
+     <label for="loginPass">Password</label>
+     <input id="loginPass" class="form-control" type="password" value="admin123" />
+   </div>
+   <div id="loginError" class="error-msg"></div>
+   <div style="display: flex; gap: 10px;">
+     <button id="closeLoginBtn" class="btn btn-secondary" type="button" style="flex: 1;">Cancel</button>
+     <button id="doLoginBtn" class="btn btn-primary" type="button" style="flex: 1;">Login</button>
+   </div>
+ </div>
+</div>
+
+<!-- RECEIPT MODAL -->
+<div id="receiptModal" class="modal-backdrop">
+ <div class="modal-card">
+   <h3>Digital Order Label &amp; Receipt</h3>
+   <div id="receiptBody" style="font-size: 0.9rem; margin: 10px 0; line-height: 1.6;"></div>
+   <button id="closeReceiptBtn" class="btn btn-primary" type="button" style="width: 100%;">Done</button>
+ </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+ const STORAGE_KEY = "bungkus_pasta_state_v1";
+ const LOW_STOCK_LIMIT = 5;
+
+ const DEFAULT_MENU = [
+   { id: 1, name: "Alfredo", price: 15.00, stock: 12 },
+   { id: 2, name: "Aglio Olio", price: 15.00, stock: 14 },
+   { id: 3, name: "Bolognese", price: 15.00, stock: 10 },
+   { id: 4, name: "Mac & Cheese", price: 15.00, stock: 4 },
+   { id: 5, name: "Velvety Tomyam", price: 17.00, stock: 9 },
+   { id: 6, name: "Buttermilk", price: 17.00, stock: 11 }
+ ];
+
+ const DEFAULT_ORDERS = [
+   {
+     id: "BP-101",
+     time: "19:15",
+     customer: "Haziq (UMK)",
+     channel: "WhatsApp",
+     items: [{ id: 5, name: "Velvety Tomyam", qty: 1, price: 17.00 }],
+     studentDiscount: true,
+     discountAmount: 2.00,
+     total: 15.00,
+     paymentMethod: "QR Pay",
+     paid: 15.00,
+     change: 0.00,
+     status: "Preparing"
+   },
+   {
+     id: "BP-102",
+     time: "19:22",
+     customer: "Nadia",
+     channel: "Walk-in",
+     items: [{ id: 1, name: "Alfredo", qty: 2, price: 15.00 }],
+     studentDiscount: false,
+     discountAmount: 0.00,
+     total: 30.00,
+     paymentMethod: "Cash",
+     paid: 50.00,
+     change: 20.00,
+     status: "Ready"
+   }
+ ];
+
+ let state = {
+   role: "Staff",
+   nextOrderNum: 103,
+   menu: JSON.parse(JSON.stringify(DEFAULT_MENU)),
+   orders: JSON.parse(JSON.stringify(DEFAULT_ORDERS)),
+   cart: {}
+ };
+
+ function loadState() {
+   try {
+     const saved = localStorage.getItem(STORAGE_KEY);
+     if (saved) {
+       const parsed = JSON.parse(saved);
+       if (parsed && Array.isArray(parsed.menu) && Array.isArray(parsed.orders)) {
+         state = { ...state, ...parsed, cart: {} };
+       }
+     }
+   } catch (e) {
+     // Fallback to in-memory state
+   }
+ }
+
+ function saveState() {
+   try {
+     const toSave = {
+       role: state.role,
+       nextOrderNum: state.nextOrderNum,
+       menu: state.menu,
+       orders: state.orders
+     };
+     localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+   } catch (e) {
+     // Ignore storage restrictions
+   }
+ }
+
+ function showToast(msg) {
+   const t = document.getElementById("toast");
+   t.textContent = msg;
+   t.classList.add("show");
+   setTimeout(() => t.classList.remove("show"), 2600);
+ }
+
+ function formatRM(val) {
+   return "RM " + Number(val || 0).toFixed(2);
+ }
+
+ function computeCartTotals() {
+   let subtotal = 0;
+   let totalQty = 0;
+   for (const [idStr, qty] of Object.entries(state.cart)) {
+     const item = state.menu.find(m => m.id === Number(idStr));
+     if (item && qty > 0) {
+       subtotal += item.price * qty;
+       totalQty += qty;
+     }
+   }
+   const isStudent = document.getElementById("studentDiscount").checked;
+   const discount = isStudent ? totalQty * 2.00 : 0;
+   const total = Math.max(0, subtotal - discount);
+   const paidInput = parseFloat(document.getElementById("amountPaid").value);
+   const paid = Number.isNaN(paidInput) ? 0 : paidInput;
+   const change = paid > total ? paid - total : 0;
+   return { subtotal, discount, total, totalQty, paid, change };
+ }
+
+ function renderAll() {
+   renderHeader();
+   renderLowStockBanner();
+   renderMenu();
+   renderCart();
+   renderQueue();
+   renderInventory();
+   renderSales();
+ }
+
+ function renderHeader() {
+   const label = state.role === "Owner" ? "Owner (Miss Syasya)" : "Staff (Counter)";
+   document.getElementById("roleBadge").textContent = "Logged in: " + label;
+ }
+
+ function renderLowStockBanner() {
+   const lowItems = state.menu.filter(m => m.stock <= LOW_STOCK_LIMIT);
+   const banner = document.getElementById("lowStockBanner");
+   if (lowItems.length > 0) {
+     const names = lowItems.map(m => `${m.name} (${m.stock} left)`).join(", ");
+     document.getElementById("lowStockText").textContent = "Low Stock Alert: " + names;
+     banner.classList.add("visible");
+   } else {
+     banner.classList.remove("visible");
+   }
+ }
+
+ function renderMenu() {
+   const grid = document.getElementById("menuGrid");
+   grid.innerHTML = "";
+   state.menu.forEach(item => {
+     const div = document.createElement("div");
+     div.className = "menu-item" + (item.stock <= 0 ? " out" : "");
+     let pillClass = "stock-pill";
+     let pillText = `${item.stock} packs left`;
+     if (item.stock <= 0) {
+       pillClass += " empty";
+       pillText = "Out of stock";
+     } else if (item.stock <= LOW_STOCK_LIMIT) {
+       pillClass += " low";
+       pillText = `Low: ${item.stock} left`;
+     }
+     div.innerHTML = `
+       <div>
+         <div class="menu-title">${item.name}</div>
+         <div class="menu-price">${formatRM(item.price)}</div>
+       </div>
+       <div><span class="${pillClass}">${pillText}</span></div>
+       <button class="btn btn-primary btn-sm" type="button" ${item.stock <= 0 ? "disabled" : ""} data-add-id="${item.id}">
+         + Add to Order
+       </button>
+     `;
+     grid.appendChild(div);
+   });
+ }
+
+ function renderCart() {
+   const list = document.getElementById("cartList");
+   const entries = Object.entries(state.cart).filter(([, q]) => q > 0);
+   if (entries.length === 0) {
+     list.innerHTML = '<p style="color: var(--muted); font-size: 0.86rem;">No items selected yet.</p>';
+   } else {
+     list.innerHTML = "";
+     entries.forEach(([idStr, qty]) => {
+       const item = state.menu.find(m => m.id === Number(idStr));
+       if (!item) return;
+       const row = document.createElement("div");
+       row.className = "cart-row";
+       row.innerHTML = `
+         <div><strong>${item.name}</strong><br><span style="color:var(--muted);font-size:0.78rem;">${formatRM(item.price)} each</span></div>
+         <div class="qty-controls">
+           <button class="qty-btn" type="button" data-dec-id="${item.id}">-</button>
+           <span>${qty}</span>
+           <button class="qty-btn" type="button" data-inc-id="${item.id}">+</button>
+         </div>
+         <div><strong>${formatRM(item.price * qty)}</strong></div>
+       `;
+       list.appendChild(row);
+     });
+   }
+   const { subtotal, discount, total, change } = computeCartTotals();
+   document.getElementById("subtotalVal").textContent = formatRM(subtotal);
+   document.getElementById("discountVal").textContent = "-" + formatRM(discount);
+   document.getElementById("totalVal").textContent = formatRM(total);
+   document.getElementById("changeVal").textContent = formatRM(change);
+ }
+
+ function renderQueue() {
+   const tbody = document.getElementById("queueTableBody");
+   tbody.innerHTML = "";
+   const activeCount = state.orders.filter(o => o.status !== "Completed").length;
+   document.getElementById("activeQueueCount").textContent = activeCount;
+
+   state.orders.slice().reverse().forEach(order => {
+     const chanClass = order.channel === "WhatsApp" ? "badge-whatsapp" : (order.channel === "TikTok" ? "badge-tiktok" : "badge-walkin");
+     const statClass = order.status === "Completed" ? "badge-done" : (order.status === "Ready" ? "badge-ready" : "badge-prep");
+     const itemsText = order.items.map(i => `${i.qty}x ${i.name}`).join(", ") + (order.studentDiscount ? " (Student)" : "");
+     let actionHtml = '<span style="color:var(--muted);font-size:0.8rem;">Done</span>';
+     if (order.status === "Preparing") {
+       actionHtml = `<button class="btn btn-sm btn-primary" type="button" data-status-id="${order.id}" data-next="Ready">Mark Ready</button>`;
+     } else if (order.status === "Ready") {
+       actionHtml = `<button class="btn btn-sm btn-success" type="button" data-status-id="${order.id}" data-next="Completed">Hand Over</button>`;
+     }
+
+     const tr = document.createElement("tr");
+     tr.innerHTML = `
+       <td><strong>${order.id}</strong><br><span style="color:var(--muted);font-size:0.75rem;">${order.time}</span></td>
+       <td><span class="badge ${chanClass}">${order.channel}</span></td>
+       <td>${order.customer}</td>
+       <td>${itemsText}</td>
+       <td>${formatRM(order.total)}</td>
+       <td><span class="badge ${statClass}">${order.status}</span></td>
+       <td>${actionHtml}</td>
+     `;
+     tbody.appendChild(tr);
+   });
+ }
+
+ function renderInventory() {
+   const tbody = document.getElementById("inventoryTableBody");
+   tbody.innerHTML = "";
+   state.menu.forEach(item => {
+     let badge = '<span class="stock-pill">In Stock</span>';
+     if (item.stock <= 0) badge = '<span class="stock-pill empty">Out of Stock</span>';
+     else if (item.stock <= LOW_STOCK_LIMIT) badge = '<span class="stock-pill low">Low Stock Alert</span>';
+
+     const canRestock = state.role === "Owner";
+     const tr = document.createElement("tr");
+     tr.innerHTML = `
+       <td><strong>${item.name}</strong></td>
+       <td>${formatRM(item.price)}</td>
+       <td>${formatRM(item.price - 2)}</td>
+       <td><strong>${item.stock}</strong> packs</td>
+       <td>${badge}</td>
+       <td>
+         <button class="btn btn-sm btn-secondary" type="button" data-restock-id="${item.id}" ${canRestock ? "" : "disabled"} title="${canRestock ? "Add 10 packs" : "Owner login required"}">
+           +10 Packs
+         </button>
+       </td>
+     `;
+     tbody.appendChild(tr);
+   });
+ }
+
+ function renderSales() {
+   const totalOrders = state.orders.length;
+   let totalRev = 0, cashRev = 0, qrRev = 0;
+   state.orders.forEach(o => {
+     totalRev += o.total;
+     if (o.paymentMethod === "Cash") cashRev += o.total;
+     else qrRev += o.total;
+   });
+   document.getElementById("kpiOrders").textContent = totalOrders;
+   document.getElementById("kpiRevenue").textContent = formatRM(totalRev);
+   document.getElementById("kpiCash").textContent = formatRM(cashRev);
+   document.getElementById("kpiQr").textContent = formatRM(qrRev);
+
+   const tbody = document.getElementById("salesTableBody");
+   tbody.innerHTML = "";
+   state.orders.slice().reverse().forEach(o => {
+     const tr = document.createElement("tr");
+     tr.innerHTML = `
+       <td><strong>${o.id}</strong></td>
+       <td>${o.time}</td>
+       <td>${o.channel}</td>
+       <td>${o.paymentMethod}</td>
+       <td><strong>${formatRM(o.total)}</strong></td>
+       <td>${formatRM(o.paid)}</td>
+       <td>${formatRM(o.change)}</td>
+     `;
+     tbody.appendChild(tr);
+   });
+ }
+
+ function addToCart(id) {
+   const item = state.menu.find(m => m.id === id);
+   if (!item) return;
+   const current = state.cart[id] || 0;
+   if (current + 1 > item.stock) {
+     document.getElementById("posError").textContent = `Cannot exceed available stock for ${item.name} (${item.stock} left).`;
+     return;
+   }
+   document.getElementById("posError").textContent = "";
+   state.cart[id] = current + 1;
+   renderCart();
+ }
+
+ function updateCartQty(id, delta) {
+   const item = state.menu.find(m => m.id === id);
+   if (!item) return;
+   const next = (state.cart[id] || 0) + delta;
+   if (next <= 0) {
+     delete state.cart[id];
+   } else if (next > item.stock) {
+     document.getElementById("posError").textContent = `Only ${item.stock} packs of ${item.name} available.`;
+     return;
+   } else {
+     state.cart[id] = next;
+   }
+   document.getElementById("posError").textContent = "";
+   renderCart();
+ }
+
+ function submitOrder() {
+   const errEl = document.getElementById("posError");
+   const { total, discount, totalQty, paid, change } = computeCartTotals();
+   if (totalQty === 0) {
+     errEl.textContent = "Please add at least one pasta item before confirming.";
+     return;
+   }
+   const paymentMethod = document.getElementById("paymentMethod").value;
+   const effectivePaid = paid === 0 && paymentMethod === "QR Pay" ? total : paid;
+   if (effectivePaid < total) {
+     errEl.textContent = `Amount received (${formatRM(effectivePaid)}) is less than total (${formatRM(total)}).`;
+     return;
+   }
+   const effectiveChange = effectivePaid > total ? effectivePaid - total : change;
+
+   const orderItems = [];
+   for (const [idStr, qty] of Object.entries(state.cart)) {
+     const item = state.menu.find(m => m.id === Number(idStr));
+     if (item && qty > 0) {
+       item.stock -= qty;
+       orderItems.push({ id: item.id, name: item.name, qty, price: item.price });
+     }
+   }
+
+   const now = new Date();
+   const timeStr = now.toTimeString().slice(0, 5);
+   const orderId = "BP-" + state.nextOrderNum++;
+   const customer = document.getElementById("customerName").value.trim() || "Walk-in Customer";
+   const channel = document.getElementById("orderChannel").value;
+   const studentDiscount = document.getElementById("studentDiscount").checked;
+
+   const newOrder = {
+     id: orderId,
+     time: timeStr,
+     customer,
+     channel,
+     items: orderItems,
+     studentDiscount,
+     discountAmount: discount,
+     total,
+     paymentMethod,
+     paid: effectivePaid,
+     change: effectiveChange,
+     status: "Preparing"
+   };
+
+   state.orders.push(newOrder);
+   state.cart = {};
+   document.getElementById("customerName").value = "";
+   document.getElementById("amountPaid").value = "";
+   document.getElementById("studentDiscount").checked = false;
+   errEl.textContent = "";
+   saveState();
+   renderAll();
+
+   document.getElementById("receiptBody").innerHTML = `
+     <strong>Order ID:</strong> ${newOrder.id} (${newOrder.channel})<br>
+     <strong>Customer:</strong> ${newOrder.customer}<br>
+     <strong>Items:</strong> ${newOrder.items.map(i => `${i.qty}x ${i.name}`).join(", ")}<br>
+     <strong>Payment:</strong> ${newOrder.paymentMethod} | <strong>Total:</strong> ${formatRM(newOrder.total)}<br>
+     <strong>Paid:</strong> ${formatRM(newOrder.paid)} | <strong>Change:</strong> ${formatRM(newOrder.change)}
+   `;
+   document.getElementById("receiptModal").classList.add("open");
+   showToast(`Order ${orderId} sent to Kitchen Queue!`);
+ }
+
+ function switchTab(tabId) {
+   document.querySelectorAll(".tab-btn").forEach(b => {
+     b.classList.toggle("active", b.dataset.tab === tabId);
+   });
+   document.querySelectorAll(".tab-panel").forEach(p => {
+     p.classList.toggle("active", p.id === tabId);
+   });
+ }
+
+ // Event Listeners
+ document.querySelectorAll(".tab-btn").forEach(btn => {
+   btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+ });
+ document.getElementById("goInventoryBtn").addEventListener("click", () => switchTab("inventoryTab"));
+
+ document.getElementById("menuGrid").addEventListener("click", e => {
+   const btn = e.target.closest("[data-add-id]");
+   if (btn) addToCart(Number(btn.dataset.addId));
+ });
+
+ document.getElementById("cartList").addEventListener("click", e => {
+   const inc = e.target.closest("[data-inc-id]");
+   const dec = e.target.closest("[data-dec-id]");
+   if (inc) updateCartQty(Number(inc.dataset.incId), 1);
+   if (dec) updateCartQty(Number(dec.dataset.decId), -1);
+ });
+
+ document.getElementById("studentDiscount").addEventListener("change", renderCart);
+ document.getElementById("amountPaid").addEventListener("input", renderCart);
+ document.getElementById("clearCartBtn").addEventListener("click", () => {
+   state.cart = {};
+   document.getElementById("posError").textContent = "";
+   renderCart();
+ });
+ document.getElementById("submitOrderBtn").addEventListener("click", submitOrder);
+
+ document.getElementById("queueTableBody").addEventListener("click", e => {
+   const btn = e.target.closest("[data-status-id]");
+   if (!btn) return;
+   const order = state.orders.find(o => o.id === btn.dataset.statusId);
+   if (order) {
+     order.status = btn.dataset.next;
+     saveState();
+     renderQueue();
+     showToast(`Order ${order.id} marked as ${order.status}`);
+   }
+ });
+
+ document.getElementById("inventoryTableBody").addEventListener("click", e => {
+   const btn = e.target.closest("[data-restock-id]");
+   if (!btn) return;
+   if (state.role !== "Owner") {
+     showToast("Only the Owner can restock inventory.");
+     return;
+   }
+   const item = state.menu.find(m => m.id === Number(btn.dataset.restockId));
+   if (item) {
+     item.stock += 10;
+     saveState();
+     renderAll();
+     showToast(`Added +10 packs to ${item.name}`);
+   }
+ });
+
+ document.getElementById("switchUserBtn").addEventListener("click", () => {
+   document.getElementById("loginError").textContent = "";
+   document.getElementById("loginModal").classList.add("open");
+ });
+ document.getElementById("closeLoginBtn").addEventListener("click", () => {
+   document.getElementById("loginModal").classList.remove("open");
+ });
+ document.getElementById("doLoginBtn").addEventListener("click", () => {
+   const u = document.getElementById("loginUser").value.trim().toLowerCase();
+   const p = document.getElementById("loginPass").value;
+   const err = document.getElementById("loginError");
+   if (u === "owner" && p === "admin123") {
+     state.role = "Owner";
+   } else if (u === "staff" && p === "1234") {
+     state.role = "Staff";
+   } else {
+     err.textContent = "Invalid username or password.";
+     return;
+   }
+   saveState();
+   renderAll();
+   document.getElementById("loginModal").classList.remove("open");
+   showToast(`Logged in as ${state.role}`);
+ });
+
+ document.getElementById("closeReceiptBtn").addEventListener("click", () => {
+   document.getElementById("receiptModal").classList.remove("open");
+ });
+
+ document.getElementById("resetDemoBtn").addEventListener("click", () => {
+   state.role = "Staff";
+   state.nextOrderNum = 103;
+   state.menu = JSON.parse(JSON.stringify(DEFAULT_MENU));
+   state.orders = JSON.parse(JSON.stringify(DEFAULT_ORDERS));
+   state.cart = {};
+   saveState();
+   renderAll();
+   showToast("Demo data reset.");
+ });
+
+ loadState();
+ renderAll();
+</script>
+</body>
+</html> 
